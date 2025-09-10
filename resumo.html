@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="image.png" type="image/png" />
+  <meta name="theme-color" content="#38bdf8">
+  <title>Resumo – ATS</title>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => console.log("Service Worker registrado"))
+        .catch(err => console.error("SW erro:", err));
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #0b1222f2;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(56, 189, 248, .15), transparent),
+        radial-gradient(1000px 600px at 120% 20%, rgba(34, 197, 94, .12), transparent), var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px
+    }
+
+    a:link {
+      text-decoration: none;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0a1222;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 700;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border-color: transparent;
+      color: #001018;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin: 2
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: var(--accent);
+      margin-top: 0
+    }
+
+    ul {
+      margin: 10px 0 10px 20px
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: var(--accent)
+    }
+
+    .footer {
+      margin: 24px 0 40px;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1 class="nome">📘 Resumo – Atendimento a Tentativas de Suicídio (ATS)</h1>
+      <a class="btn primary" href="index.html">Simulado - ATS</a>
+    </header>
+
+    <section class="card">
+      <h2>1) Conceitos Básicos</h2>
+      <ul>
+        <li><span class="highlight">Suicídio:</span> ato intencional de tirar a própria vida.</li>
+        <li><span class="highlight">Ato suicida:</span> toda ação direcionada a esse fim.</li>
+        <li><span class="highlight">Tentante:</span> pessoa que realiza a tentativa.</li>
+        <li><span class="highlight">Ideação suicida:</span> pensamentos ou falas sobre desejo de morrer.</li>
+        <li><span class="highlight">Tentativa abortada:</span> interrompida pelo próprio tentante.</li>
+        <li><span class="highlight">Tentativa interrompida:</span> impedida por terceiros.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2) Espaços de Comunicação</h2>
+      <ul>
+        <li><span class="highlight">Zona social:</span> percepção inicial.</li>
+        <li><span class="highlight">Zona de aproximação:</span> ponto seguro para iniciar vínculo.</li>
+        <li><span class="highlight">Zona interpessoal:</span> espaço efetivo de diálogo.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3) Sistema ATS – Fases</h2>
+      <ul>
+        <li><span class="highlight">Acionamento:</span> coleta de dados, manter contato se solicitante for tentante.</li>
+        <li><span class="highlight">Deslocamento:</span> código 3; desligar sirenes e luzes na aproximação.</li>
+        <li><span class="highlight">Estabelecimento de viaturas:</span> posicionamento seguro, viatura como anteparo.</li>
+        <li><span class="highlight">Análise funcional:</span> avaliar método, rotas de fuga, riscos, usar drone.</li>
+        <li><span class="highlight">Execução da abordagem:</span> técnica (preferencial) ou tática (último recurso).</li>
+        <li><span class="highlight">Encerramento:</span> conduzir ao hospital, preservar imagem, relatório.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4) Abordagem Técnica</h2>
+      <ul>
+        <li><span class="highlight">Aproximação:</span> lenta, silenciosa, mãos expostas.</li>
+        <li><span class="highlight">Silêncio inicial:</span> permite adaptação do tentante.</li>
+        <li><span class="highlight">Apresentação:</span> simples: “Sou bombeiro militar, estou aqui para te ouvir.”</li>
+        <li><span class="highlight">Perguntas simples:</span> nome, família, fatores de proteção.</li>
+        <li><span class="highlight">Perguntas complexas:</span> explorar gatilhos após vínculo.</li>
+        <li><span class="highlight">Técnicas:</span> sucesso anterior, ponte para o futuro, ponte para o passado, paráfrase, frases proativas.</li>
+        <li><span class="highlight">Evitar:</span> prometer, mentir, dar conselhos pessoais, usar familiares sem critério, dar cigarros/celular.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5) Abordagem Tática</h2>
+      <ul>
+        <li><span class="highlight">Condição:</span> risco iminente, perda de vínculo, falha de comunicação.</li>
+        <li><span class="highlight">Precipitação:</span> convencimento preferencial, salvamento em altura.</li>
+        <li><span class="highlight">Enforcamento:</span> cortar corda, retirar peso, liberar via aérea.</li>
+        <li><span class="highlight">Intoxicação:</span> avaliar ambiente, entrada forçada se necessário.</li>
+        <li><span class="highlight">Arma branca:</span> aproximação só após arremesso, nomear “objeto”.</li>
+        <li><span class="highlight">Arma de fogo:</span> negociação passa à PM.</li>
+        <li><span class="highlight">Afogamento:</span> usar técnicas de salvamento aquático.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>6) Funções da Equipe</h2>
+      <ul>
+        <li><span class="highlight">Comandante da operação:</span> planeja, define voz de comando, coordena.</li>
+        <li><span class="highlight">Abordador principal:</span> único a falar.</li>
+        <li><span class="highlight">Abordador auxiliar:</span> observa, apoia, substitui.</li>
+        <li><span class="highlight">Equipe tática:</span> pronta para intervenção.</li>
+        <li><span class="highlight">Equipe de informações:</span> levanta histórico e repassa dados.</li>
+        <li><span class="highlight">Segurança:</span> isola área e perímetro.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>7) Planejamento e Encerramento</h2>
+      <ul>
+        <li><span class="highlight">Planejamento:</span> mental ou escrito (obrigatório se >4h).</li>
+        <li><span class="highlight">Encerramento:</span> encaminhar tentante a hospital, preservar imagem, relatório detalhado.</li>
+        <li><span class="highlight">Equipe:</span> pode ser encaminhada para apoio psicológico pós-ocorrência.</li>
+      </ul>
+    </section>
+
+    <!-- <p class="footer">&copy; 2025 CFSd Hotel</p> -->
+  </div>
+</body>
+
+</html>

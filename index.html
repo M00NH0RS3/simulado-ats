@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="image.png" type="image/png" />
+  <title>Simulado - Atendimento à Tentativa de Suicídio</title>
+  <meta name="theme-color" content="#38bdf8" />
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("sw.js")
+        .then(() => console.log("Service Worker registrado"))
+        .catch((err) => console.error("SW erro:", err));
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #0b1222f2;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #38bdf8;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --border: #334155;
+    }
+
+    a:link {
+      text-decoration: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 10% -10%,
+          rgba(56, 189, 248, 0.15),
+          transparent),
+        radial-gradient(1000px 600px at 120% 20%,
+          rgba(34, 197, 94, 0.12),
+          transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+        "Helvetica Neue", Arial;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chip {
+      background: #0b1328;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0a1222;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 700;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border-color: transparent;
+      color: #001018;
+    }
+
+    .q {
+      padding: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .q-title {
+      font-weight: 700;
+    }
+
+    .q-body {
+      margin-top: 8px;
+    }
+
+    .alt {
+      display: block;
+      margin: 0.25rem 0;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .alt input {
+      margin-right: 0.5rem;
+    }
+
+    .alt.sel {
+      border-color: #1f2937;
+      background: #0f1a33;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.bad {
+      color: var(--bad);
+    }
+
+    .ok-bg {
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .bad-bg {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 0;
+    }
+
+    .footer {
+      margin: 24px 0 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    details {
+      background: #0b1328;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>📝 Simulado – ATS (100 questões)</h1>
+      <div class="row">
+        <a class="btn primary" href="https://m00nh0rs3.github.io/simulados-cbmmg-2025/index.html">Simulados</a>
+        <span id="score" class="chip">Acertos: 0/0</span>
+        <span id="aproveitamento" class="chip">Aproveitamento: 0%</span>
+      </div>
+    </header>
+
+    <section id="exam" class="card panel">
+      <div class="row" style="justify-content: space-between">
+        <strong>Marque suas respostas e clique em <em>Verificar Tudo</em> ao final
+          para obter o resultado.</strong>
+        <details>
+          <summary>Como funciona</summary>
+          <ul>
+            <li>
+              Responda as questões de múltipla escolha e as questões de
+              verdadeiro/falso.
+            </li>
+            <li>
+              Ao verificar, a questão fica
+              <b style="color: var(--ok)">verde</b> se correta,
+              <b style="color: var(--bad)">vermelha</b> se incorreta e mostra
+              a alternativa certa.
+            </li>
+            <li>Você pode <b>exportar</b> um CSV com resultados.</li>
+          </ul>
+        </details>
+        <div class="row">
+          <button id="btnReset" class="btn">Resetar</button>
+          <button id="btnExport" class="btn">Exportar CSV</button>
+          <a class="btn primary" href="resumo.html">Resumo da Matéria</a>
+        </div>
+      </div>
+      <div id="lista"></div>
+      <button id="btnCheckAll" class="btn primary">Verificar Tudo</button>
+    </section>
+
+    <!-- <p class="footer">&copy; 2025 CFSd Hotel</p> -->
+  </div>
+
+  <script>
+   const questoes = [
+  // --- FÁCEIS ---
+  { n: 1, enu: "O ATS é atribuição principal do:", alts: ["Polícia Civil", "Corpo de Bombeiros Militar", "Exército Brasileiro", "Ministério Público"], correta: "b" },
+  { n: 2, enu: "Tentante é a pessoa que realiza uma tentativa de suicídio.", vf: true, correta: "V" },
+  { n: 3, enu: "Segundo a CF/88, os Corpos de Bombeiros Militares são:", alts: ["Força auxiliar e reserva do Exército", "Órgão do Poder Judiciário", "Polícia ostensiva", "Instituição privada"], correta: "a" },
+  { n: 4, enu: "O COBOM deve manter a ligação se o solicitante for o tentante.", vf: true, correta: "V" },
+  { n: 5, enu: "Número nacional de prevenção ao suicídio:", alts: ["192", "193", "188", "190"], correta: "c" },
+  { n: 6, enu: "A abordagem técnica utiliza principalmente a comunicação.", vf: true, correta: "V" },
+  { n: 7, enu: "Pergunta considerada simples:", alts: ["Qual seu nome?", "Você tem filhos?", "Por que você quer se matar?", "O que você gosta de fazer?"], correta: "a,b,d" },
+  { n: 8, enu: "Falar sobre suicídio aumenta o risco da tentativa.", vf: true, correta: "F" },
+  { n: 9, enu: "Ao se aproximar do local, a guarnição deve:", alts: ["Desligar sinais sonoros e luminosos", "Encostar ao lado do tentante", "Manter sirene ligada até o final", "Usar a viatura como anteparo quando possível"], correta: "a,d" },
+  { n: 10, enu: "A viatura pode ser posicionada como anteparo de segurança.", vf: true, correta: "V" },
+  { n: 11, enu: "“Fique comigo” é exemplo de:", alts: ["Frase proativa", "Frase de negação", "Ordem judicial", "Ordem policial"], correta: "a" },
+  { n: 12, enu: "O silêncio inicial ajuda na adaptação do tentante à presença do abordador.", vf: true, correta: "V" },
+  { n: 13, enu: "Quem coordena a ocorrência no local é:", alts: ["COBOM", "Comandante da operação", "Abordador principal", "Abordador auxiliar"], correta: "b" },
+  { n: 14, enu: "O uso de drones pode apoiar a análise funcional.", vf: true, correta: "V" },
+  { n: 15, enu: "Primeira ação do abordador:", alts: ["Aproximar-se devagar e silenciosamente", "Usar megafone", "Fazer perguntas complexas", "Correr até o tentante"], correta: "a" },
+  { n: 16, enu: "No enforcamento, a prioridade é cortar o ponto de ancoragem.", vf: true, correta: "V" },
+  { n: 17, enu: "A zona de aproximação significa distância para início do diálogo.", vf: true, correta: "V" },
+  { n: 18, enu: "O efeito Werther relaciona-se à reprodução midiática de casos de suicídio.", vf: true, correta: "V" },
+  { n: 19, enu: "Quantos abordadores principais devem atuar? (mínimo)", alts: ["1", "2", "3", "4"], correta: "a" },
+  { n: 20, enu: "A abordagem tática deve ser usada sempre que possível.", vf: true, correta: "F" },
+  { n: 21, enu: "O termo “objeto” durante a abordagem refere-se à arma utilizada.", vf: true, correta: "V" },
+  { n: 22, enu: "Ponte para o futuro é técnica para criar expectativa de vida.", vf: true, correta: "V" },
+  { n: 23, enu: "Em caso de arma de fogo, a negociação passa a ser de:", alts: ["PM", "CBMMG", "COBOM", "SAMU"], correta: "a" },
+  { n: 24, enu: "Planejamento da ocorrência deve ser sempre escrito, mesmo em ocorrências breves.", vf: true, correta: "F" },
+  { n: 25, enu: "Acionamento correto envolve:", alts: ["Coletar dados sobre método e local", "Confirmar risco imediato", "Encerrar ligação com o solicitante", "Todas"], correta: "a,b" },
+
+  // --- MÉDIAS ---
+  { n: 26, enu: "O tentante pode alternar silêncio e explosão verbal.", vf: true, correta: "V" },
+  { n: 27, enu: "Cabe ao comandante da operação:", alts: ["Definir voz de comando", "Estabelecer rotas de fuga", "Isolar a área", "Todas as alternativas"], correta: "d" },
+  { n: 28, enu: "Prometer soluções impossíveis fortalece vínculo.", vf: true, correta: "F" },
+  { n: 29, enu: "Técnica que ativa memórias agradáveis:", alts: ["Ponte para o passado", "Ponte para o futuro", "Técnica do sucesso anterior", "Paráfrase resumida"], correta: "a" },
+  { n: 30, enu: "O COBOM deve manter contato com o tentante até a chegada da guarnição.", vf: true, correta: "V" },
+  { n: 31, enu: "Exemplo de comportamento improdutivo: completar frases do tentante.", vf: true, correta: "V" },
+  { n: 32, enu: "O abordador deve trocar após exaustão ou perda de vínculo.", vf: true, correta: "V" },
+  { n: 33, enu: "Sobre viaturas:", alts: ["Devem ser desligadas próximo ao local", "Podem ser anteparo", "Devem manter farol alto aceso", "Apenas a e b corretas"], correta: "d" },
+  { n: 34, enu: "O abordador deve manter as mãos expostas.", vf: true, correta: "V" },
+  { n: 35, enu: "Técnica usada após discurso longo: paráfrase resumida.", vf: true, correta: "V" },
+  { n: 36, enu: "O tentante intoxicado pode migrar para precipitação.", vf: true, correta: "V" },
+  { n: 37, enu: "Arma branca: aproximar após arremesso e nomear 'objeto'.", vf: true, correta: "V" },
+  { n: 38, enu: "Familiares devem ser usados com critério.", vf: true, correta: "V" },
+  { n: 39, enu: "Quando ocorre migração tática?", alts: ["Após 15 min", "Perda de vínculo ou risco iminente", "Quando COBOM ordena", "Sempre"], correta: "b" },
+  { n: 40, enu: "Ponte para o futuro gera expectativa positiva.", vf: true, correta: "V" },
+  { n: 41, enu: "Enforcamento: cortar corda, retirar peso e identificar fixação.", vf: true, correta: "V" },
+  { n: 42, enu: "Na precipitação, convencimento é sempre preferencial.", vf: true, correta: "V" },
+  { n: 43, enu: "Abordagem técnica é feita por abordador definido pelo comandante.", vf: true, correta: "V" },
+  { n: 44, enu: "Frases proativas substituem frases de negação.", vf: true, correta: "V" },
+  { n: 45, enu: "Quem define funções da equipe é o comandante da operação.", vf: true, correta: "V" },
+  { n: 46, enu: "EPI é obrigatório em abordagem tática.", vf: true, correta: "V" },
+  { n: 47, enu: "Efeito Werther é contágio por divulgação midiática.", vf: true, correta: "V" },
+  { n: 48, enu: "Intoxicação exige análise antes de entrada forçada.", vf: true, correta: "V" },
+  { n: 49, enu: "Técnica que ativa recursos internos do tentante: sucesso anterior.", vf: true, correta: "V" },
+  { n: 50, enu: "A troca de abordador deve ser explicada ao tentante.", vf: true, correta: "V" },
+  { n: 51, enu: "Função do abordador auxiliar é apoiar, observar e substituir se necessário.", vf: true, correta: "V" },
+  { n: 52, enu: "A migração para abordagem tática deve ser comunicada ao COBOM.", vf: true, correta: "V" },
+  { n: 53, enu: "Sobre precipitação: requer salvamento em altura e convencimento preferencial.", vf: true, correta: "V" },
+  { n: 54, enu: "Não se deve comemorar quando o tentante é convencido.", vf: true, correta: "V" },
+  { n: 55, enu: "Em arma de fogo, PM assume a condução.", vf: true, correta: "V" },
+  { n: 56, enu: "O plano deve prever rotas de fuga para equipe.", vf: true, correta: "V" },
+  { n: 57, enu: "Equipe de informações levanta histórico e repassa ao abordador.", vf: true, correta: "V" },
+  { n: 58, enu: "O tentante pode estar sob efeito de álcool/drogas.", vf: true, correta: "V" },
+  { n: 59, enu: "Encerramento correto envolve condução a hospital, preservar imagem e relatório.", vf: true, correta: "V" },
+  { n: 60, enu: "O sucesso anterior lembra conquistas passadas.", vf: true, correta: "V" },
+  { n: 61, enu: "Ponte para o passado envolve memórias agradáveis e estímulo sensorial.", vf: true, correta: "V" },
+  { n: 62, enu: "Prometer cigarros é permitido na abordagem.", vf: true, correta: "F" },
+  { n: 63, enu: "Comandante deve controlar fluxo de informações e delegar funções.", vf: true, correta: "V" },
+  { n: 64, enu: "O tentante pode apresentar comportamento ambivalente.", vf: true, correta: "V" },
+  { n: 65, enu: "No encerramento: encaminhar tentante ao hospital, preservar imagem e relatório.", vf: true, correta: "V" },
+
+  // --- DIFÍCEIS ---
+  { n: 66, enu: "Em arma de fogo, conduta do CBMMG é apoiar a PM, que assume negociação.", vf: true, correta: "V" },
+  { n: 67, enu: "O comandante pode delegar voz de comando.", vf: true, correta: "V" },
+  { n: 68, enu: "Em casos >4h, planejamento deve ser escrito.", vf: true, correta: "V" },
+  { n: 69, enu: "Tentante agressivo deve ser confrontado.", vf: true, correta: "F" },
+  { n: 70, enu: "Em afogamento: manter distância, usar técnicas e equipamentos de salvamento.", vf: true, correta: "V" },
+  { n: 71, enu: "O comandante deve analisar fatores predisponentes e precipitantes.", vf: true, correta: "V" },
+  { n: 72, enu: "Comunicação eficaz envolve tom calmo, linguagem clara e escuta ativa.", vf: true, correta: "V" },
+  { n: 73, enu: "Humor depreciativo pode aumentar o risco.", vf: true, correta: "V" },
+  { n: 74, enu: "Interação com imprensa deve evitar exposição do tentante.", vf: true, correta: "V" },
+  { n: 75, enu: "A abordagem técnica visa fazer o tentante desistir por conta própria.", vf: true, correta: "V" },
+  { n: 76, enu: "Em arma branca: aproximação após arremesso, nomear 'objeto' e usar anteparos.", vf: true, correta: "V" },
+  { n: 77, enu: "O COBOM é o responsável pelo contato inicial.", vf: true, correta: "V" },
+  { n: 78, enu: "Fatores de proteção incluem família, religião e projetos futuros.", vf: true, correta: "V" },
+  { n: 79, enu: "Rotas de fuga servem apenas para o tentante.", vf: true, correta: "F" },
+  { n: 80, enu: "Técnicas de diálogo incluem paráfrase, ponte para o futuro e passado.", vf: true, correta: "V" },
+  { n: 81, enu: "A empatia é central na abordagem.", vf: true, correta: "V" },
+  { n: 82, enu: "Funções primordiais da equipe incluem comandante, abordador principal e auxiliar.", vf: true, correta: "V" },
+  { n: 83, enu: "O planejamento deve prever rotas de fuga para militares.", vf: true, correta: "V" },
+  { n: 84, enu: "O tentante pode apresentar isolamento, irritabilidade ou uso de substâncias.", vf: true, correta: "V" },
+  { n: 85, enu: "Tentativa abortada é quando o tentante interrompe por conta própria.", vf: true, correta: "V" },
+  { n: 86, enu: "No encerramento: conduzir tentante a serviço de saúde, preservar imagem e relatório.", vf: true, correta: "V" },
+  { n: 87, enu: "O silêncio pode ser usado como ferramenta de apoio.", vf: true, correta: "V" },
+  { n: 88, enu: "Uso de familiares deve ser criterioso, supervisionado e planejado.", vf: true, correta: "V" },
+  { n: 89, enu: "Aproximação deve ser devagar, expondo mãos.", vf: true, correta: "V" },
+  { n: 90, enu: "Técnicas que resgatam motivação incluem ponte para futuro, passado e sucesso anterior.", vf: true, correta: "V" },
+  { n: 91, enu: "COBOM encerra contato com solicitante antes da chegada.", vf: true, correta: "F" },
+  { n: 92, enu: "Comportamentos improdutivos incluem mentir, prometer e dar conselhos pessoais.", vf: true, correta: "V" },
+  { n: 93, enu: "Em arma de fogo, CBMMG sempre assume negociação.", vf: true, correta: "F" },
+  { n: 94, enu: "Em enforcamento, prioridade: cortar corda, retirar compressão e suporte imediato.", vf: true, correta: "V" },
+  { n: 95, enu: "A equipe deve evitar exposição midiática.", vf: true, correta: "V" },
+  { n: 96, enu: "Fases do ATS: acionamento, deslocamento, estabelecimento de viaturas.", vf: true, correta: "V" },
+  { n: 97, enu: "O comandante pode acumular funções de abordador.", vf: true, correta: "F" },
+  { n: 98, enu: "Técnicas proibidas: rir da emoção, completar frases, provocar.", vf: true, correta: "V" },
+  { n: 99, enu: "A empatia é mais importante que a técnica.", vf: true, correta: "F" },
+  { n: 100, enu: "Encerramento adequado envolve condução ao hospital, relatório e preservação da imagem.", vf: true, correta: "V" }
+];
+
+    
+    const lista = document.getElementById('lista');
+
+    function render() {
+      lista.innerHTML = '';
+      for (const q of questoes) {
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.id = `q${q.n}`;
+        div.innerHTML = `
+                <div class="q-head">
+                  <div class="q-title"><span class="chip">${q.n}</span> ${q.enu}</div>
+                  <button class="btn" data-action="verificar">Verificar</button>
+
+                </div>
+                <div class="q-body" role="group" aria-label="Questão ${q.n}"></div>
+                <div class="status"></div>
+              `;
+
+        const body = div.querySelector('.q-body');
+        if (q.vf) {
+          ['V', 'F'].forEach(val => {
+            const label = document.createElement('label');
+            label.className = 'alt';
+            label.innerHTML = `<input type="radio" name="q${q.n}" value="${val}"> ${val}`;
+            body.appendChild(label);
+          });
+        } else {
+          const letras = ['a', 'b', 'c', 'd'];
+          q.alts.forEach((txt, idx) => {
+            const letra = letras[idx];
+            const label = document.createElement('label');
+            label.className = 'alt';
+            label.innerHTML = `<input type="radio" name="q${q.n}" value="${letra}"> (${letra}) ${txt}`;
+            body.appendChild(label);
+          });
+        }
+        lista.appendChild(div);
+      }
+
+      lista.addEventListener('change', e => {
+        const lab = e.target?.closest?.('.alt');
+        if (lab) {
+          const group = lab.parentElement;
+          group.querySelectorAll('.alt').forEach(x => x.classList.remove('sel'));
+          lab.classList.add('sel');
+        }
+      });
+
+      lista.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="verificar"]');
+        if (!btn) return;
+        const card = btn.closest('.q');
+        const n = Number(card.id.replace('q', ''));
+        verificar(n);
+        atualizarPlacar();
+      });
+    }
+
+    function verificar(n) {
+      const q = questoes.find(x => x.n === n);
+      const card = document.getElementById(`q${n}`);
+      const status = card.querySelector('.status');
+      const marcada = card.querySelector('input:checked');
+      card.classList.remove('ok-bg', 'bad-bg');
+      status.className = 'status';
+      if (!marcada) { status.textContent = 'Não respondida.'; return false; }
+      const val = marcada.value.toLowerCase();
+      const ok = (q.vf ? val.toUpperCase() : val) === q.correta;
+      if (ok) {
+        card.classList.add('ok-bg');
+        status.classList.add('ok');
+        status.textContent = '✔ Correto';
+      } else {
+        card.classList.add('bad-bg');
+        status.classList.add('bad');
+        if (q.vf) {
+          status.textContent = `✖ Incorreto. Correto: ${q.correta}`;
+        } else {
+          const letras = ['a', 'b', 'c', 'd'];
+          const idx = letras.indexOf(q.correta);
+          const textoCorreto = q.alts[idx];
+          status.textContent = `✖ Incorreto. Correto: (${q.correta}) ${textoCorreto}`;
+        }
+      }
+      return ok;
+    }
+
+    function verificarTudo() {
+      let withKey = 0, correct = 0;
+      for (const q of questoes) {
+        withKey++;
+        if (verificar(q.n)) correct++;
+      }
+      atualizarPlacar(correct, withKey);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function atualizarPlacar(forceCorrect, forceTotal) {
+      let total = forceTotal ?? questoes.length;
+      let correct = forceCorrect ?? Array.from(document.querySelectorAll('.status.ok')).length;
+      document.getElementById('score').textContent = `Acertos: ${correct}/${total}`;
+      const ap = total ? Math.round((correct / total) * 100) : 0;
+      document.getElementById('aproveitamento').textContent = `Aproveitamento: ${ap}%`;
+    }
+
+    function resetar() {
+      document.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+      document.querySelectorAll('.alt').forEach(l => l.classList.remove('sel'));
+      document.querySelectorAll('.q').forEach(c => c.classList.remove('ok-bg', 'bad-bg'));
+      document.querySelectorAll('.status').forEach(s => { s.className = 'status'; s.textContent = ''; });
+      atualizarPlacar(0, questoes.length);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exportCSV() {
+      const linhas = [["#", "Enunciado", "Resposta", "Gabarito", "Resultado"]];
+      for (const q of questoes) {
+        const card = document.getElementById(`q${q.n}`);
+        const marcada = card.querySelector('input:checked');
+        let resp = marcada ? marcada.value.toUpperCase() : '';
+        let gab = q.vf ? q.correta : q.correta.toUpperCase();
+        let resultado = card.querySelector('.status').classList.contains('ok') ? 'Correto' : (marcada ? 'Incorreto' : 'Não respondida');
+        linhas.push([q.n, q.enu.replaceAll('\n', ' ').trim(), resp, gab, resultado]);
+      }
+      const csv = linhas.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'resultado_simulado_dh.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // Render e binds iniciais
+    render();
+    atualizarPlacar(0, questoes.length);
+
+    document.getElementById('btnCheckAll').addEventListener('click', verificarTudo);
+    document.getElementById('btnReset').addEventListener('click', resetar);
+    document.getElementById('btnExport').addEventListener('click', exportCSV);
+  </script>
+</body>
+
+</html>
